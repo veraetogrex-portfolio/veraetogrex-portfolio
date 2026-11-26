@@ -14,7 +14,8 @@
 <h3 align="center">UI components · a new one every day</h3>
 
 <p align="center">
-  <sub>Vanilla HTML/CSS/JS, zero dependencies, MIT. Click a name for the live demo.</sub>
+  <sub>Vanilla HTML/CSS/JS, zero dependencies, MIT. Click a name for the live demo.</sub><br>
+  <a href="https://veraetogrex-portfolio.github.io/"><b>All components with live demos and agent prompts ↗</b></a>
 </p>
 
 <div align="center">
