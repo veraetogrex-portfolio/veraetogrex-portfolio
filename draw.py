@@ -130,7 +130,32 @@ NAME, ROLE = "Vyacheslav Larionov", "AI engineer, systems analyst"
 HEAD = [("My AI agents", ""), ("build ", "interfaces.")]   # the second part is underlined
 COUNT = "74 UI mocks in 8 weeks"
 CASE = "From a brief to a screen you can click, built by agents I set up."
-TOOLS = "Claude Code, Codex, Python, TypeScript, n8n, RAG"
+MODE = "right now: wiring LLMs into real workflows"
+STACK = [("AI / LLM", "Claude API, OpenAI, Gemini, Whisper"), ("agents", "Claude Code, Codex CLI, n8n"),
+         ("backend", "Python, FastAPI, TypeScript, Node.js"), ("data", "PostgreSQL, Qdrant, ClickHouse, Redis"),
+         ("ops", "Docker, Traefik, MinIO, Grafana, Metabase")]
+_GH = f"https://github.com/{USER}"
+# title, what it is, pen note, link (None when the repo is private), doodle in a 56 x 56 box
+WORK = [
+    ("Browser Agent", "Claude CLI drives your Chrome via MV3 extension", "TypeScript", f"{_GH}/extension",
+     "M4 9h48v38h-48zM4 19h48M10 14h1M16 14h1M27 26l15 13l-8 1l5 9l-5 2l-4-9l-5 5z"),
+    ("Meeting Recorder", "Meet, Telemost, Discord to diarized transcripts", "self-hosted", None,
+     "M21 9q7-7 14 0v18q-7 7-14 0zM13 23q0 17 15 17t15-17M28 40v11M18 51h20"),
+    ("RAG Chat Agent", "Two-level semantic search, Qdrant, Claude", "live chat", None,
+     "M4 8h48v30h-26l-11 11v-11h-11zM31 17a7 7 0 1 0 .1 0M36 28l6 6"),
+    ("Agent Console", "VS Code extension for Claude Code and Codex", "TypeScript", None,
+     "M4 9h48v38h-48zM12 20l9 8l-9 8M27 37h15"),
+    ("Support Triage", "Rules, one LLM call, validated JSON", "Python", f"{_GH}/support-triage-agent",
+     "M28 52v-22M28 30q0-9-18-14M28 30q0-9 18-14M28 30v-24M23 12l5-6l5 6M10 23v-8l8-2M46 23v-8l-8-2"),
+    ("Lead Enrichment", "Apollo, Perplexity and Gemini in one pipeline", "40 min to 2 min", None,
+     "M5 7h46l-18 21v17l-10 6v-23zM14 14h28"),
+    ("n8n Workflows", "RAG bot, vision classification state machine", "500+ requests a day", f"{_GH}/n8n-portfolio",
+     "M10 21a7 7 0 1 0 .1 0M45 6a7 7 0 1 0 .1 0M45 36a7 7 0 1 0 .1 0M17 26q12-1 21-11M17 30q12 1 21 11"),
+    ("News Autoposter", "YouTube, Whisper, LLM, Telegram channel", "n8n", f"{_GH}/news-autoposter",
+     "M3 27L53 6L40 49L24 35zM53 6L24 35v15l7-9"),
+    ("Support Ops", "AI rollout, QA, KPI. CSAT from 20% to 85%", "-45% cost per ticket", None,
+     "M9 31q-1-24 19-24t19 24M6 29h9v15h-9zM41 29h9v15h-9zM46 44q0 9-14 8"),
+]
 LIBRARY = f"https://{USER}.github.io/"
 BLUE = PENS[1]
 WIDTHS = json.loads((ROOT / "fonts" / "widths.json").read_text())
@@ -141,7 +166,7 @@ def width(s, font, size):
 
 
 def about():
-    return f"{NAME}. {ROLE}. {' '.join(x + y for x, y in HEAD)} {COUNT}. {CASE} {TOOLS}."
+    return f"{NAME}. {ROLE}. {' '.join(x + y for x, y in HEAD)} {COUNT}. {CASE}"
 
 
 # The screen in photos/screen.webp as a pen would sketch it, in its own 1440 x 900 pixels.
@@ -191,8 +216,7 @@ def intro():
     y = top + high + 62
     out.append(text("p in", 35, round(y, 1), 58, COUNT, BLUE))
     out.append(text("t", 37, round(y + 36, 1), 18, CASE, INK))
-    out.append(text("t", 37, round(y + 66, 1), 17, TOOLS))
-    h = round(y + 102)
+    h = round(y + 74)
     out.append(f'<path d="M36 {h - 1}.5H{right}" stroke="{RULE}"/>')
     css = (".go,.ink{stroke-dasharray:1;animation:d .55s .1s cubic-bezier(.6,0,.2,1) backwards}@keyframes d{from{stroke-dashoffset:1}}"
            f".in{{stroke:{BLUE};stroke-width:.9;stroke-linejoin:round}}"
@@ -202,6 +226,33 @@ def intro():
            "35%,68%{clip-path:polygon(0% 0,100% 0,100% 100%,-18% 100%)}}"
            "@media (prefers-reduced-motion:reduce){.go,.ink,.shot{animation:none}}")
     return sheet(h, "".join(out), about(), css, top=True)
+
+
+WOBBLE = ('<filter id="w" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".022" '
+          'numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>')
+
+
+def work(i, item):
+    title, what, note, url, doodle = item
+    colour, first = PENS[i % 4], 74 if i == 0 else 0
+    out = [WOBBLE, text("h", 36, 58, 30, "Selected work", extra='letter-spacing="-.4"') if first else "",
+           f'<g transform="translate(36 {first + 16}) scale(1.08)"><path class="s" filter="url(#w)" stroke="{colour}" stroke-width="3" d="{doodle}"/></g>',
+           text("h", 122, first + 40, 25, title, extra='letter-spacing="-.3"'), text("t", 122, first + 67, 18, what)]
+    x = 122 + width(title, "geist-600", 25) - .3 * len(title) + 20
+    out.append(text("p", round(x), first + 39, 29, note, colour, f'transform="rotate(-2 {round(x)} {first + 39})"'))
+    if url:  # an arrow says it opens
+        out.append(f'<path class="s" stroke="{INK}" stroke-width="2.6" d="M586 {first + 48}l15-15M590 {first + 32}l12 0l0 12"/>')
+    return sheet(first + 94, "".join(out), f"{title}: {what}. {note}")
+
+
+def stack():
+    out = [f'<path d="M36 18.5H{W - 36}" stroke="{RULE}"/>', text("h", 36, 74, 30, "Stack", extra='letter-spacing="-.4"')]
+    for i, (name, tools) in enumerate(STACK):
+        y = 118 + i * 38
+        out += [text("p", 36, y, 32, name, PENS[i % 4]), text("t", 158, y - 1, 20, tools, INK)]
+    y = 118 + len(STACK) * 38 + 22
+    out += [text("p", 36, y, 36, MODE, RED), f'<path d="M36 {y + 37}.5H{W - 36}" stroke="{RULE}"/>']
+    return sheet(y + 38, "".join(out), "Stack. " + ". ".join(f"{a}: {b}" for a, b in STACK) + f". {MODE}.")
 
 
 def board(state, maze):
@@ -278,6 +329,13 @@ def render(state, total, root=ROOT):
     files = {"board": board(state, maze), "score": score(total),
              **{w: button(w, can.get(w), INK) for w in STEP}}
     (assets / "intro.svg").write_text(intro())
+    (assets / "stack.svg").write_text(stack())
+    done = ""
+    for i, item in enumerate(WORK):
+        (assets / f"work-{i + 1}.svg").write_text(work(i, item))
+        pic = f'<img src="assets/work-{i + 1}.svg" width="100%" align="top" alt="{escape(f"{item[0]}: {item[1]}. {item[2]}")}">'
+        done += f'<a href="{item[3]}">{pic}</a>' if item[3] else pic
+    done += f'<img src="assets/stack.svg" width="100%" align="top" alt="{escape("Stack. " + ". ".join(f"{a}: {b}" for a, b in STACK))}">'
     for name, svg in files.items():
         (assets / f"now-{tag}-{name}.svg").write_text(svg)
     img = lambda name, alt, w="100%": f'<img src="assets/now-{tag}-{name}.svg" width="{w}" align="top" alt="{escape(alt)}">'
@@ -288,7 +346,7 @@ def render(state, total, root=ROOT):
     old = sorted(assets.glob("done-*.svg"), key=lambda p: int(p.stem.split("-")[1]))[-4:][::-1]
     wall = ("\n### Already drawn\n\n<p>" + "".join(f'<img src="assets/{p.name}" width="50%" align="top" alt="Maze {p.stem[5:]}">'
                                                      for p in old) + "</p>\n") if old else ""
-    (Path(root) / "README.md").write_text(f"""<p><a href="{LIBRARY}"><img src="assets/intro.svg" width="100%" align="top" alt="{escape(who)}"></a>{img("board", alt)}{pad}{img("score", "")}</p>
+    (Path(root) / "README.md").write_text(f"""<p><a href="{LIBRARY}"><img src="assets/intro.svg" width="100%" align="top" alt="{escape(who)}"></a>{done}{img("board", alt)}{pad}{img("score", "")}</p>
 
 Pick a direction, press the green button on the next page, and the pen runs to the next fork in your colour. \
 Dead ends burn ink both ways. When the ink is gone, so is the maze.
