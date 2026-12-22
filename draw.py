@@ -126,13 +126,12 @@ def said(stroke):
             "dry": f"{who} ran out of ink"}[stroke["how"]]
 
 
-NAME, ROLE = "Vyacheslav Larionov", "Systems analyst, AI engineer"
-HEAD = ["I put AI agents", "to work."]
-CASE = "Support for a product with 10M+ users, before me and after:"
-FACTS = [("0%", "80%", "of tickets handled by AI"),
-         ("1 hour+", "2 min", "response time"),
-         ("65%", "85%", "customer satisfaction")]
-TOOLS = "Python, TypeScript, n8n, RAG, Claude Code, Codex"
+NAME, ROLE = "Vyacheslav Larionov", "AI engineer, systems analyst"
+HEAD = [("My AI agents", ""), ("build ", "interfaces.")]   # the second part is underlined
+COUNT = "74 UI mocks in 8 weeks"
+CASE = "From a brief to a screen you can click, built by agents I set up."
+TOOLS = "Claude Code, Codex, Python, TypeScript, n8n, RAG"
+LIBRARY = f"https://{USER}.github.io/"
 BLUE = PENS[1]
 WIDTHS = json.loads((ROOT / "fonts" / "widths.json").read_text())
 
@@ -142,38 +141,66 @@ def width(s, font, size):
 
 
 def about():
-    facts = ", ".join(f"{new} {what} (was {old})" for old, new, what in FACTS)
-    return f"{NAME}. {ROLE}. {' '.join(HEAD)} {CASE} {facts}. {TOOLS}."
+    return f"{NAME}. {ROLE}. {' '.join(x + y for x, y in HEAD)} {COUNT}. {CASE} {TOOLS}."
+
+
+# The screen in photos/screen.webp as a pen would sketch it, in its own 1440 x 900 pixels.
+BOXES = [(20, 20, 1400, 860), (253, 91, 754, 544), (1025, 91, 372, 260), (1025, 369, 372, 337), (1025, 724, 372, 136),
+         (253, 653, 188, 206), (459, 653, 324, 206), (801, 653, 206, 206), (1044, 156, 105, 138), (1159, 156, 105, 138),
+         (1273, 156, 105, 138), (776, 38, 232, 36), (439, 42, 229, 28), (37, 101, 179, 42), (288, 175, 684, 432)]
+LINES = [(236, 24, 236, 876), (619, 175, 619, 607), (288, 418, 619, 418), (747, 175, 747, 320), (619, 320, 860, 320),
+         (450, 418, 450, 607), (459, 653, 783, 859), (783, 653, 459, 859), (60, 164, 190, 164), (60, 208, 175, 208),
+         (60, 252, 185, 252), (60, 340, 150, 340), (60, 382, 165, 382), (272, 118, 372, 118), (278, 56, 400, 56),
+         *[(1048, y, 1230, y) for y in range(440, 690, 42)], (285, 720, 350, 720), (376, 720, 420, 720),
+         *[(284 + i * 17, 832, 284 + i * 17, 832 - h) for i, h in enumerate((14, 22, 18, 40, 58, 36, 48, 30))]]
+
+
+def sketch(k, y0):
+    """Every line a little off, the way a hand draws it."""
+    rnd, out = random.Random(3), []
+    at = lambda x, y, j=7: (36 + (x + rnd.uniform(-j, j)) * k, y0 + (y + rnd.uniform(-j, j)) * k)
+
+    def side(x1, y1, x2, y2):
+        return [at(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 4) for t in (0, .33, .66, 1)]
+    for x, y, w, h in BOXES:
+        pts = [*side(x, y, x + w, y), *side(x + w, y, x + w, y + h), *side(x + w, y + h, x, y + h), *side(x, y + h, x - 3, y - 9)]
+        out.append("M" + "L".join(f"{a:.1f} {b:.1f}" for a, b in pts))
+    out += [smooth(side(*l)) for l in LINES]
+    return "".join(f'<path class="s ink" pathLength="1" stroke="{BLUE}" stroke-width="1.9" d="{d}" '
+                   f'style="animation-delay:{.3 + i * .025:.2f}s"/>' for i, d in enumerate(out))
 
 
 def intro():
-    rnd, right = random.Random(12), W - 36
-    size = 568 / width(HEAD[0], "geist-600", 1) * 1.045     # the line fills the sheet, tracking takes the rest
-    big = f'letter-spacing="{-size * .045 / 1.9:.2f}"'
-    y1, y2 = 74 + size, 74 + size * 1.98
-    out = [text("h", 36, 58, 21, NAME), text("t", right, 58, 17, ROLE, extra='text-anchor="end"'),
-           text("h", 33, round(y1, 1), round(size, 1), HEAD[0], extra=big),
-           text("h", 33, round(y2, 1), round(size, 1), HEAD[1], extra=big)]
-    # one confident stroke under "to work."
-    end = 36 + width(HEAD[1], "geist-600", size) * .95
-    under = [(30, y2 + 20), (120, y2 + 15), (end * .7, y2 + 13), (end + 14, y2 + 10), (end - 30, y2 + 19), (150, y2 + 27), (112, y2 + 30)]
+    right = W - 36
+    size = 568 / max(width(x + y, "geist-600", 1) for x, y in HEAD) * 1.05
+    track = -size * .026
+    y1, y2 = 74 + size * .95, 74 + size * 1.93
+    big = f'letter-spacing="{track:.2f}"'
+    out = [text("h", 36, 58, 21, NAME), text("t", right, 58, 17, ROLE, extra='text-anchor="end"')]
+    out += [text("h", 33, round(y, 1), round(size, 1), x + z, extra=big) for y, (x, z) in ((y1, HEAD[0]), (y2, HEAD[1]))]
+    first, second = HEAD[1]
+    a = 33 + width(first, "geist-600", size) + track * len(first)
+    e = a + width(second, "geist-600", size) + track * len(second)
+    under = [(a - 4, y2 + 19), (a + 90, y2 + 15), (e - 60, y2 + 12), (e + 6, y2 + 10), (e - 40, y2 + 18), (a + 110, y2 + 25), (a + 70, y2 + 28)]
     out.append(f'<path class="s go" pathLength="1" stroke="{RED}" stroke-width="5" d="{smooth(under)}"/>')
-    y = y2 + 78
-    out.append(text("t", 37, round(y, 1), 18, CASE, INK))
-    for i, (old, new, what) in enumerate(FACTS):
-        x, at = 36 + i * 198, 1 + i * .55
-        w = width(old, "geist-600", 25)
-        out.append(text("h", x, round(y + 48, 1), 25, old, "#8a9199"))
-        cross = [(x - 5, y + 42 + rnd.uniform(-2, 2)), (x + w * .5, y + 38), (x + w + 8, y + 36 + rnd.uniform(-2, 2))]
-        out.append(f'<path class="s go" pathLength="1" stroke="{RED}" stroke-width="3.4" d="{smooth(cross)}" style="animation-delay:{at:.2f}s"/>')
-        out.append(text("p in", x - 2, round(y + 114, 1), 84, new, BLUE).replace('fill:', f'animation-delay:{at + .35:.2f}s;fill:', 1))
-        out.append(text("t", x, round(y + 142, 1), 16, what))
-    h = round(y + 222)
-    out.append(text("t", 37, h - 36, 17, TOOLS))
+    top, k = round(y2 + 62), 568 / 1440
+    high = 900 * k
+    shot = base64.b64encode((ROOT / "photos" / "screen.webp").read_bytes()).decode()
+    out.append(sketch(k, top))
+    out.append(f'<image class="shot" x="36" y="{top}" width="568" height="{high:.1f}" href="data:image/webp;base64,{shot}"/>')
+    y = top + high + 62
+    out.append(text("p in", 35, round(y, 1), 58, COUNT, BLUE))
+    out.append(text("t", 37, round(y + 36, 1), 18, CASE, INK))
+    out.append(text("t", 37, round(y + 66, 1), 17, TOOLS))
+    h = round(y + 102)
     out.append(f'<path d="M36 {h - 1}.5H{right}" stroke="{RULE}"/>')
-    css = (".go{stroke-dasharray:1;animation:d .55s .35s cubic-bezier(.6,0,.2,1) backwards}@keyframes d{from{stroke-dashoffset:1}}"
-           f".in{{stroke:{BLUE};stroke-width:1.3;stroke-linejoin:round}}" ".in{animation:n .2s ease-out backwards}@keyframes n{from{opacity:0}}"
-           "@media (prefers-reduced-motion:reduce){.go,.in{animation:none}}")
+    css = (".go,.ink{stroke-dasharray:1;animation:d .55s .1s cubic-bezier(.6,0,.2,1) backwards}@keyframes d{from{stroke-dashoffset:1}}"
+           f".in{{stroke:{BLUE};stroke-width:.9;stroke-linejoin:round}}"
+           # sketch, then the finished screen, then both side by side
+           ".shot{clip-path:polygon(52% 0,100% 0,100% 100%,34% 100%);animation:w 5s 2s cubic-bezier(.65,0,.2,1) backwards}"
+           "@keyframes w{0%{clip-path:polygon(118% 0,118% 0,100% 100%,100% 100%)}"
+           "35%,68%{clip-path:polygon(0% 0,100% 0,100% 100%,-18% 100%)}}"
+           "@media (prefers-reduced-motion:reduce){.go,.ink,.shot{animation:none}}")
     return sheet(h, "".join(out), about(), css, top=True)
 
 
@@ -261,12 +288,12 @@ def render(state, total, root=ROOT):
     old = sorted(assets.glob("done-*.svg"), key=lambda p: int(p.stem.split("-")[1]))[-4:][::-1]
     wall = ("\n### Already drawn\n\n<p>" + "".join(f'<img src="assets/{p.name}" width="50%" align="top" alt="Maze {p.stem[5:]}">'
                                                      for p in old) + "</p>\n") if old else ""
-    (Path(root) / "README.md").write_text(f"""<p><img src="assets/intro.svg" width="100%" align="top" alt="{escape(who)}">{img("board", alt)}{pad}{img("score", "")}</p>
+    (Path(root) / "README.md").write_text(f"""<p><a href="{LIBRARY}"><img src="assets/intro.svg" width="100%" align="top" alt="{escape(who)}"></a>{img("board", alt)}{pad}{img("score", "")}</p>
 
 Pick a direction, press the green button on the next page, and the pen runs to the next fork in your colour. \
 Dead ends burn ink both ways. When the ink is gone, so is the maze.
 
-[Telegram]({TELEGRAM}) · [How it works]({REPO}/blob/main/play.py)
+[All UI mocks]({LIBRARY}) · [Telegram]({TELEGRAM}) · [How the maze works]({REPO}/blob/main/play.py)
 {wall}""")
 
 
