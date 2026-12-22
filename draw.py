@@ -14,7 +14,7 @@ USER = "veraetogrex-portfolio"
 REPO = f"https://github.com/{USER}/{USER}"
 TELEGRAM = "https://t.me/veraetogrex"
 
-W, CELL, LEFT, TOP = 640, 31.2, 39, 196
+W, CELL, LEFT, TOP = 640, 31.2, 39, 162
 PAPER, INK, SOFT, RULE, RED = "#f2f4f3", "#15181c", "#5b636b", "#d5dadb", "#d8231f"
 PENS = [RED, "#1c49c2", "#0b7a43", "#7a2bb0", "#c2570c", "#0a7486"]  # a guest keeps one colour
 
@@ -126,11 +126,31 @@ def said(stroke):
             "dry": f"{who} ran out of ink"}[stroke["how"]]
 
 
+ABOUT = [
+    "I'm a systems analyst and AI engineer. I build AI agents",
+    "and automations: support that answers from a knowledge",
+    "base, documents that get read and sorted, routine that",
+    "moves between services on its own.",
+]
+BEFORE = "Before that I ran 24/7 support teams."
+TOOLS = "Python, TypeScript, n8n, RAG, Claude Code, Codex"
+
+
+def intro():
+    out = [text("h", 35, 84, 46, "Vyacheslav Larionov", extra='letter-spacing="-1.2"')]
+    out += [f'<text x="37" y="{130 + i * 30}" font-size="20.5" style="font-family:T,sans-serif;fill:{INK}">{escape(t)}</text>'
+            for i, t in enumerate([*ABOUT, BEFORE])]
+    end = 130 + len(ABOUT) * 30
+    out.append(text("p", 37, end + 48, 33, TOOLS, "#1c49c2"))
+    out.append(f'<path d="M36 {end + 83}.5H{W - 36}" stroke="{RULE}"/>')
+    return sheet(end + 84, "".join(out), " ".join(["Vyacheslav Larionov.", *ABOUT, BEFORE, TOOLS]), top=True)
+
+
 def board(state, maze):
     strokes, (x, y) = line(state)
-    out = [text("h", 36, 66, 36, "Strangers are drawing one line", extra='letter-spacing="-.6"'),
-           text("h", 36, 108, 36, "through this maze. Your turn.", extra='letter-spacing="-.6"'),
-           text("t", 37, 144, 17, "Vyacheslav Larionov, systems analyst and AI engineer, left them the pen."),
+    out = [text("h", 36, 58, 30, "Guests are drawing one line", extra='letter-spacing="-.4"'),
+           text("h", 36, 94, 30, "through this maze. Your turn.", extra='letter-spacing="-.4"'),
+           text("t", 37, 126, 17, "I left the pen here. Each guest takes it to the next fork."),
            walls(maze), strokes,
            f'<circle class="tip" cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{pen(state["strokes"][-1]["by"])}"/>']
     base = TOP + ROWS * CELL
@@ -150,7 +170,7 @@ def board(state, maze):
            ".tip{transform-box:fill-box;transform-origin:center;animation:t 1.6s 2s ease-in-out infinite}@keyframes t{50%{transform:scale(1.55);opacity:.45}}"
            "@media (prefers-reduced-motion:reduce){.now,.tip{animation:none}}")
     h = int(y0 + 82 + max(1, len(moves)) * 34 - 14)
-    return sheet(h, "".join(out), f"Maze {state['round']}. {have} of {full} cm of ink left.", css, top=True)
+    return sheet(h, "".join(out), f"Maze {state['round']}. {have} of {full} cm of ink left.", css)
 
 
 def button(way, kind, colour):
@@ -199,16 +219,18 @@ def render(state, total, root=ROOT):
         old.unlink()
     files = {"board": board(state, maze), "score": score(total),
              **{w: button(w, can.get(w), INK) for w in STEP}}
+    (assets / "intro.svg").write_text(intro())
     for name, svg in files.items():
         (assets / f"now-{tag}-{name}.svg").write_text(svg)
     img = lambda name, alt, w="100%": f'<img src="assets/now-{tag}-{name}.svg" width="{w}" align="top" alt="{escape(alt)}">'
     pad = "".join(f'<a href="{move_link(state, w)}">{img(w, "back" if can[w] == "back" else w, "25%")}</a>'
                   if w in can else img(w, "", "25%") for w in STEP)
+    who = " ".join(["Vyacheslav Larionov.", *ABOUT, BEFORE, TOOLS + "."])
     alt = f"Maze {state['round']}, {state['ink']} cm of ink left. The pen can go: {', '.join(can)}."
     old = sorted(assets.glob("done-*.svg"), key=lambda p: int(p.stem.split("-")[1]))[-4:][::-1]
     wall = ("\n### Already drawn\n\n<p>" + "".join(f'<img src="assets/{p.name}" width="50%" align="top" alt="Maze {p.stem[5:]}">'
                                                      for p in old) + "</p>\n") if old else ""
-    (Path(root) / "README.md").write_text(f"""<p>{img("board", alt)}{pad}{img("score", "")}</p>
+    (Path(root) / "README.md").write_text(f"""<p><img src="assets/intro.svg" width="100%" align="top" alt="{escape(who)}">{img("board", alt)}{pad}{img("score", "")}</p>
 
 Pick a direction, press the green button on the next page, and the pen runs to the next fork in your colour. \
 Dead ends burn ink both ways. When the ink is gone, so is the maze.
