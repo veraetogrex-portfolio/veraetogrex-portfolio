@@ -126,24 +126,55 @@ def said(stroke):
             "dry": f"{who} ran out of ink"}[stroke["how"]]
 
 
-ABOUT = [
-    "I'm a systems analyst and AI engineer. I build AI agents",
-    "and automations: support that answers from a knowledge",
-    "base, documents that get read and sorted, routine that",
-    "moves between services on its own.",
-]
-BEFORE = "Before that I ran 24/7 support teams."
+NAME, ROLE = "Vyacheslav Larionov", "Systems analyst, AI engineer"
+HEAD = ["I put AI agents", "to work."]
+CASE = "Support for a product with 10M+ users, before me and after:"
+FACTS = [("0%", "80%", "of tickets handled by AI"),
+         ("1 hour+", "2 min", "response time"),
+         ("65%", "85%", "customer satisfaction")]
 TOOLS = "Python, TypeScript, n8n, RAG, Claude Code, Codex"
+BLUE = PENS[1]
+WIDTHS = json.loads((ROOT / "fonts" / "widths.json").read_text())
+
+
+def width(s, font, size):
+    return sum(WIDTHS[font].get(c, .5) for c in s) * size
+
+
+def about():
+    facts = ", ".join(f"{new} {what} (was {old})" for old, new, what in FACTS)
+    return f"{NAME}. {ROLE}. {' '.join(HEAD)} {CASE} {facts}. {TOOLS}."
 
 
 def intro():
-    out = [text("h", 35, 84, 46, "Vyacheslav Larionov", extra='letter-spacing="-1.2"')]
-    out += [f'<text x="37" y="{130 + i * 30}" font-size="20.5" style="font-family:T,sans-serif;fill:{INK}">{escape(t)}</text>'
-            for i, t in enumerate([*ABOUT, BEFORE])]
-    end = 130 + len(ABOUT) * 30
-    out.append(text("p", 37, end + 48, 33, TOOLS, "#1c49c2"))
-    out.append(f'<path d="M36 {end + 83}.5H{W - 36}" stroke="{RULE}"/>')
-    return sheet(end + 84, "".join(out), " ".join(["Vyacheslav Larionov.", *ABOUT, BEFORE, TOOLS]), top=True)
+    rnd, right = random.Random(12), W - 36
+    size = 568 / width(HEAD[0], "geist-600", 1) * 1.045     # the line fills the sheet, tracking takes the rest
+    big = f'letter-spacing="{-size * .045 / 1.9:.2f}"'
+    y1, y2 = 74 + size, 74 + size * 1.98
+    out = [text("h", 36, 58, 21, NAME), text("t", right, 58, 17, ROLE, extra='text-anchor="end"'),
+           text("h", 33, round(y1, 1), round(size, 1), HEAD[0], extra=big),
+           text("h", 33, round(y2, 1), round(size, 1), HEAD[1], extra=big)]
+    # one confident stroke under "to work."
+    end = 36 + width(HEAD[1], "geist-600", size) * .95
+    under = [(30, y2 + 20), (120, y2 + 15), (end * .7, y2 + 13), (end + 14, y2 + 10), (end - 30, y2 + 19), (150, y2 + 27), (112, y2 + 30)]
+    out.append(f'<path class="s go" pathLength="1" stroke="{RED}" stroke-width="5" d="{smooth(under)}"/>')
+    y = y2 + 78
+    out.append(text("t", 37, round(y, 1), 18, CASE, INK))
+    for i, (old, new, what) in enumerate(FACTS):
+        x, at = 36 + i * 198, 1 + i * .55
+        w = width(old, "geist-600", 25)
+        out.append(text("h", x, round(y + 48, 1), 25, old, "#8a9199"))
+        cross = [(x - 5, y + 42 + rnd.uniform(-2, 2)), (x + w * .5, y + 38), (x + w + 8, y + 36 + rnd.uniform(-2, 2))]
+        out.append(f'<path class="s go" pathLength="1" stroke="{RED}" stroke-width="3.4" d="{smooth(cross)}" style="animation-delay:{at:.2f}s"/>')
+        out.append(text("p in", x - 2, round(y + 114, 1), 84, new, BLUE).replace('fill:', f'animation-delay:{at + .35:.2f}s;fill:', 1))
+        out.append(text("t", x, round(y + 142, 1), 16, what))
+    h = round(y + 222)
+    out.append(text("t", 37, h - 36, 17, TOOLS))
+    out.append(f'<path d="M36 {h - 1}.5H{right}" stroke="{RULE}"/>')
+    css = (".go{stroke-dasharray:1;animation:d .55s .35s cubic-bezier(.6,0,.2,1) backwards}@keyframes d{from{stroke-dashoffset:1}}"
+           f".in{{stroke:{BLUE};stroke-width:1.3;stroke-linejoin:round}}" ".in{animation:n .2s ease-out backwards}@keyframes n{from{opacity:0}}"
+           "@media (prefers-reduced-motion:reduce){.go,.in{animation:none}}")
+    return sheet(h, "".join(out), about(), css, top=True)
 
 
 def board(state, maze):
@@ -225,7 +256,7 @@ def render(state, total, root=ROOT):
     img = lambda name, alt, w="100%": f'<img src="assets/now-{tag}-{name}.svg" width="{w}" align="top" alt="{escape(alt)}">'
     pad = "".join(f'<a href="{move_link(state, w)}">{img(w, "back" if can[w] == "back" else w, "25%")}</a>'
                   if w in can else img(w, "", "25%") for w in STEP)
-    who = " ".join(["Vyacheslav Larionov.", *ABOUT, BEFORE, TOOLS + "."])
+    who = about()
     alt = f"Maze {state['round']}, {state['ink']} cm of ink left. The pen can go: {', '.join(can)}."
     old = sorted(assets.glob("done-*.svg"), key=lambda p: int(p.stem.split("-")[1]))[-4:][::-1]
     wall = ("\n### Already drawn\n\n<p>" + "".join(f'<img src="assets/{p.name}" width="50%" align="top" alt="Maze {p.stem[5:]}">'
