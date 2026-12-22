@@ -177,35 +177,70 @@ def solo():
     return sheet(y + 192, "".join(out), " ".join(["solo-sdd.", *lines]), css)
 
 
-# Osen's window in its own 2200 x 1440 pixels
-OSEN_BOXES = [(8, 8, 2184, 1424), (15, 252, 136, 106), (565, 84, 248, 72), (1311, 17, 275, 42), (192, 256, 450, 240), (192, 514, 450, 238),
-              (717, 316, 832, 202), (717, 544, 832, 202), (717, 832, 832, 160), (717, 1018, 832, 214), (1177, 1042, 180, 58), (2027, 279, 136, 58)]
-OSEN_LINES = [(167, 8, 167, 1430), (167, 173, 2190, 173), (667, 173, 667, 1430), (1600, 173, 1600, 1430), (232, 40, 1280, 40), (232, 120, 545, 120),
-              (290, 296, 455, 296), (290, 350, 600, 350), (290, 554, 455, 554), (290, 608, 600, 608), (746, 368, 1090, 368), (746, 430, 1490, 430),
-              (746, 472, 1270, 472), (746, 596, 1090, 596), (746, 658, 1500, 658), (746, 700, 1230, 700), (746, 884, 1090, 884), (746, 946, 1510, 946),
-              (812, 1062, 1064, 1062), (812, 1105, 1080, 1105), (1636, 582, 2160, 582), (1636, 624, 2110, 624), (1636, 666, 2115, 666), (1636, 708, 2070, 708),
-              (204, 1354, 630, 1354)]
+ORANGE = "#c2570c"
+# three robots at one table, in a 568 x 330 box: (colour, name, x, head and body, eyes, bubble text, bubble x, bubble width)
+CREW = [
+    (BLUE, "Claude", 92, "M-34 -38h68v52h-68zM0 -38v-13M0 -51a4 4 0 1 0-.1 0M-10 14v11M10 14v11M-44 74v-34q0-15 16-15h56q16 0 16 15v34M-34 -18h-7v14h7M34 -18h7v14h-7",
+     "M-15 -18v7M15 -18v7", "rewrite it all!", 6, 176),
+    (ORANGE, "Codex", 284, "M0 -44a37 32 0 1 0 .1 0M0 -44l-6-7l12-4l-7-8M-9 20v6M9 20v6M-44 74v-32q2-16 20-16h48q18 0 20 16v32",
+     "M-14 -20a5 5 0 1 0 .1 0M14 -20a5 5 0 1 0 .1 0", "over my dead CPU", 187, 202),
+    ("#7a2bb0", "your model", 476, "M-26 -50h52v64h-52zM-26 -34h52M-9 14v11M9 14v11M-42 74v-34q0-15 16-15h52q16 0 16 15v34M-17 -42h4M-7 -42h4",
+     "M-15 -20h10M5 -20h10", "and the tests?", 398, 164),
+]
+LEAF = "M14 1l4 9l8-3l-3 9l6 5l-10 2l-5 9l-5-9l-10-2l6-5l-3-9l8 3zM14 14v24"
 
 
 def osen():
-    lines = ["Claude, Codex and other models argue over one answer", "until every one of them signs it."]
-    rnd, k, y0 = random.Random(3), 568 / 2200, 156
-    at = lambda x, y, j=11: f"{36 + (x + rnd.uniform(-j, j)) * k:.1f} {y0 + (y + rnd.uniform(-j, j)) * k:.1f}"
-    d = "".join(f"M{at(x, y)}L{at(x + w, y)}L{at(x + w, y + h)}L{at(x, y + h)}L{at(x - 5, y - 12)}" for x, y, w, h in OSEN_BOXES)
-    d += "".join(f"M{at(a, b)}L{at(c, e)}" for a, b, c, e in OSEN_LINES)
-    shot, high = b64_photo("osen"), 1440 * k
-    body = (feature("Osen", "a macOS app, free", lines, "#c2570c")
-            + f'<path class="s" stroke="#c2570c" stroke-width="1.8" d="{d}"/>'
-            + f'<image class="shot" x="36" y="{y0}" width="568" height="{high:.1f}" href="data:image/webp;base64,{shot}"/>')
-    css = (".shot{clip-path:polygon(52% 0,100% 0,100% 100%,34% 100%);animation:w 9s cubic-bezier(.65,0,.2,1) infinite}"
-           "@keyframes w{0%,18%,100%{clip-path:polygon(52% 0,100% 0,100% 100%,34% 100%)}"
-           "38%,80%{clip-path:polygon(0% 0,100% 0,100% 100%,-18% 100%)}}"
-           "@media (prefers-reduced-motion:reduce){.shot{animation:none}}")
-    return sheet(round(y0 + high + 40), body, " ".join(["Osen.", *lines]), css)
+    lines = ["Claude, Codex and other models argue over one answer", "until every one of them signs it. A free app for macOS."]
+    top = 168
+    pen_line = lambda c, w, d, more="": f'<path class="s" stroke="{c}" stroke-width="{w}" d="{d}" {more}/>'
+    out = [WOBBLE, feature("Osen", "Russian for autumn", lines, ORANGE), f'<g transform="translate(36 {top})">']
+    rnd = random.Random(8)
+    for i in range(9):  # leaves fall behind everyone, forever
+        x, long = 14 + i * 64 + rnd.uniform(-14, 14), rnd.uniform(7, 11)
+        out.append(f'<g transform="translate({x:.0f} 0)"><g class="leaf" style="animation-duration:{long:.1f}s;animation-delay:{-rnd.uniform(0, long):.1f}s">'
+                   f'<path class="s" transform="scale({rnd.uniform(.55, .85):.2f})" stroke="{[ORANGE, RED, "#b8860b"][i % 3]}" stroke-width="3" d="{LEAF}"/></g></g>')
+    for i, (c, name, x, body, eyes, says, bx, bw) in enumerate(CREW):
+        out.append(f'<g transform="translate({x} 138)"><g class="bot b{i}"><path fill="{PAPER}" d="M-36 -40h72v56h-72zM-42 74v-34q0-13 14-13h56q14 0 14 13v34z"/>'
+                   f'<g filter="url(#w)">{pen_line(c, 3.3, body)}{pen_line(c, 4, eyes)}</g>'
+                   f'{pen_line(c, 3.3, "M-11 4q11-9 22 0M-22 -31l14 6M22 -31l-14 6", 'class="s cross"').replace('class="s" ', "", 1)}'
+                   f'{pen_line(c, 3.3, "M-12 -2q12 12 24 0", 'class="s smile"').replace('class="s" ', "", 1)}</g>'
+                   + text("p", 0, 62, 23 if len(name) < 8 else 20, name, c, 'text-anchor="middle"') + "</g>")
+        tip = x - bx
+        out.append(f'<g class="say s{i}"><path fill="{PAPER}" stroke="{c}" stroke-width="3" stroke-linejoin="round" filter="url(#w)" '
+                   f'd="M{bx + 12} 6h{bw - 24}q12 0 12 12v20q0 12-12 12H{bx + tip + 10}l-12 17l-4-17H{bx + 12}q-12 0-12-12v-20q0-12 12-12z"/>'
+                   + text("p", bx + bw / 2, 38, 27, says, c, 'text-anchor="middle"') + "</g>")
+    # the table and the one sheet everybody has to sign
+    out.append(f'<g filter="url(#w)">{pen_line(INK, 3.4, "M4 213h560M34 213v92M534 213v92")}</g>')
+    out.append(f'<g transform="translate(166 226) rotate(-1.5)"><path fill="#fff" stroke="{INK}" stroke-width="2.6" filter="url(#w)" d="M0 0h236v104h-236z"/>'
+               + text("h", 16, 27, 17, "The answer, version 3") + pen_line("#b9c0c6", 2.4, "M16 42h196M16 54h150"))
+    for i, (c, d) in enumerate([(BLUE, "M16 88q10-24 14-4t12-8t10 4t14-6l10 3"), (ORANGE, "M92 86q4-22 12-14t-6 12q14 4 18-10t10 10l14-6"),
+                                ("#7a2bb0", "M162 82l8-14l6 18l8-18l5 16q10 2 14-8l12 4")]):
+        out.append(f'<path class="s sig g{i}" pathLength="1" stroke="{c}" stroke-width="3" d="{d}"/>')
+    out.append("</g>")
+    out.append(f'<g class="stamp"><g transform="rotate(-9 468 268)"><path class="s" filter="url(#w)" stroke="{RED}" stroke-width="3.6" d="M416 246h104v44h-104z"/>'
+               + text("p", 468, 279, 35, "agreed", RED, 'text-anchor="middle"') + "</g></g></g>")
 
-
-def b64_photo(name):
-    return base64.b64encode((ROOT / "photos" / f"{name}.webp").read_bytes()).decode()
+    # one 13 second loop: three arguments, three signatures, a stamp
+    def on(name, a, b, extra_from="opacity:0;transform:scale(.7)", extra_to="opacity:1;transform:none"):
+        return (f"@keyframes {name}{{0%,{a}%{{{extra_from}}}{a + 2}%,{b}%{{{extra_to}}}{b + 2}%,100%{{{extra_from}}}}}")
+    loop = "13s ease-out infinite"
+    css = (".leaf{animation:fall 9s linear infinite}@keyframes fall{0%{transform:translate(0,-34px) rotate(-40deg);opacity:0}8%{opacity:.9}"
+           "50%{transform:translate(26px,150px) rotate(60deg)}88%{opacity:.9}100%{transform:translate(-8px,318px) rotate(190deg);opacity:0}}"
+           ".leaf>path{transform-box:fill-box}"
+           + "".join(f".s{i}{{transform-box:fill-box;transform-origin:50% 100%;animation:say{i} {loop}}}" for i in range(3))
+           + on("say0", 1, 24) + on("say1", 14, 38) + on("say2", 28, 50)
+           + "".join(f".b{i}{{animation:nod{i} 13s ease-in-out infinite}}@keyframes nod{i}{{0%,{a}%,{a + 12}%,100%{{transform:none}}"
+                     f"{a + 2}%,{a + 6}%,{a + 10}%{{transform:translateY(-6px) rotate(-3deg)}}{a + 4}%,{a + 8}%{{transform:rotate(3deg)}}}}"
+                     for i, a in enumerate((1, 14, 28)))
+           + f".cross{{animation:cross {loop}}}@keyframes cross{{0%,53%{{opacity:1}}54%,98%{{opacity:0}}100%{{opacity:1}}}}"
+           + f".smile{{animation:smile {loop}}}@keyframes smile{{0%,53%{{opacity:0}}54%,98%{{opacity:1}}100%{{opacity:0}}}}"
+           + ".sig{stroke-dasharray:1;stroke-dashoffset:0}"
+           + "".join(f".g{i}{{animation:sig{i} 13s ease-in-out infinite}}@keyframes sig{i}{{0%,{a}%{{stroke-dashoffset:1;opacity:0}}{a + .1}%{{stroke-dashoffset:1;opacity:1}}"
+                     f"{a + 6}%,97%{{stroke-dashoffset:0;opacity:1}}100%{{stroke-dashoffset:0;opacity:0}}}}" for i, a in enumerate((55, 61, 67)))
+           + f".stamp{{transform-origin:468px 268px;animation:stamp {loop}}}" + on("stamp", 75, 96, "opacity:0;transform:scale(1.7)")
+           + "@media (prefers-reduced-motion:reduce){.leaf,.say,.bot,.sig,.stamp,.cross,.smile{animation:none}.cross{opacity:0}}")
+    return sheet(top + 362, "".join(out), " ".join(["Osen.", *lines]), css)
 
 
 WOBBLE = ('<filter id="w" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".022" '
